@@ -1,0 +1,21 @@
+<!-- suggest_allocation.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Suggest Allocation</title>
+</head>
+<body>
+    <h1>Suggest Resource Allocation</h1>
+    <form method="post">
+        Enter Department ID: <input type="number" name="department_id" required>
+        <input type="submit" value="Suggest">
+    </form>
+    <h2>Suggestions</h2>
+    <ul>
+        {% for item in suggestions %}
+        <li>{{ item[1] }} - Available: {{ item[2] }} (Reallocate to Department {{ department_id }})</li>
+        {% endfor %}
+    </ul>
+    <a href="/">Back</a>
+</body>
+</html>

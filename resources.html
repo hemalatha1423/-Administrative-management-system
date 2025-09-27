@@ -1,0 +1,29 @@
+<!-- resources.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resources</title>
+</head>
+<body>
+    <h1>Available Resources</h1>
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Total Quantity</th>
+            <th>Available Quantity</th>
+        </tr>
+        {% for resource in resources %}
+        <tr>
+            <td>{{ resource[0] }}</td>
+            <td>{{ resource[1] }}</td>
+            <td>{{ resource[2] }}</td>
+            <td>{{ resource[3] }}</td>
+            <td>{{ resource[4] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <a href="/">Back</a>
+</body>
+</html>

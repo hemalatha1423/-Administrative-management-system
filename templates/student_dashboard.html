@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Base Styles */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f7fc;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        h1, h2 {
+            color: #4A90E2;
+            text-align: center;
+        }
+
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-out;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #4A90E2;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .file-list, .certificate-list {
+            list-style: none;
+            padding: 0;
+            text-align: center;
+        }
+
+        .file-list li, .certificate-list li {
+            background-color: #fff;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .file-list li:hover, .certificate-list li:hover {
+            transform: translateY(-5px);
+        }
+
+        .file-list a, .certificate-list a {
+            text-decoration: none;
+            color: #4A90E2;
+            font-weight: bold;
+        }
+
+        .file-list a:hover, .certificate-list a:hover {
+            color: #005BB5;
+        }
+
+        .btn-download {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #06080a;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background-color: #005BB5;
+        }
+
+        .btn-logout {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #FF6347;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s ease;
+            float: right;
+        }
+        .btn-upload {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #FF6347;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s ease;
+            float: left;
+        }
+
+        .btn-logout:hover {
+            background-color: #D85A3B;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            table {
+                width: 100%;
+            }
+
+            .dashboard-container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- Logout Button -->
+    <a href="/logout" class="btn-logout">Logout</a>
+    <a href="/upload_certificate" class="btn-upload">Upload Certificate</a>
+    <!-- Flash message container -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+    <h1>Welcome, {{ username }}!</h1>
+
+    <!-- Display available notes if they exist -->
+    {% if files %}
+        <h2>Available Notes:</h2>
+        <ul class="file-list">
+        {% for file in files %}
+            <li>
+                <a href="{{ url_for('download_file', filename=file) }}" class="btn-download" download>{{ file }}</a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% elif error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <!-- Display grades -->
+    {% if grades %}
+        <h2>Your Grades:</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grade in grades %}
+                <tr>
+                    <td>{{ grade.subject }}</td>
+                    <td>{{ grade.grade }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="error">No grades available.</p>
+    {% endif %}
+
+    <!-- Display attendance data for each subject -->
+    <h2>Your Attendance:</h2>
+    {% if attendance_data %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Attendance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance_data %}
+                <tr>
+                    <td>{{ record.subject }}</td>
+                    <td>{{ record.attendance }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="error">No attendance data available.</p>
+    {% endif %}
+
+    <!-- Display uploaded certificates -->
+    <h2>Your Certificates:</h2>
+    {% if certificates %}
+        <ul class="certificate-list">
+        {% for certificate in certificates %}
+            <li>
+                <strong>{{ certificate.certificate_name }}</strong>
+                <a href="{{ url_for('download_certificate', filename=certificate['filename']) }}" class="btn-download" download>Download</a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p class="error">No certificates uploaded.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>

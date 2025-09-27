@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Attendance</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<style>
+    .dashboard-container {
+        width: 50%;
+        margin: 0 auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-top: 50px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+    form {
+        margin-top: 20px;
+    }
+
+    div {
+        margin-bottom: 10px;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+    }
+
+    select, input {
+        width: 100%;
+        padding: 5px;
+        font-size: 16px;
+    }
+
+    button {
+        padding: 10px;
+        font-size: 16px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+    #students-list {
+        margin-top: 20px;
+        border: 1px solid #ccc;
+        padding: 10px;
+        border-radius: 5px;
+    }
+
+    .btn-back {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #28a745;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-top: 20px;
+        text-align: center;
+        transition: background-color 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-back:hover {
+        background-color: #218838;
+    }
+</style>
+<body>
+    <div class="dashboard-container">
+        <h1>Take Attendance</h1>
+        <!-- Flash message container -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form id="attendance-form" method="POST" action="/take_attendance">
+            <div>
+                <label for="username">Student Username:</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div>
+                <button type="button" id="fetch-student">Fetch Student Details</button>
+            </div>
+
+            <div id="student-details">
+                <!-- Student details will be displayed here after fetching -->
+            </div>
+
+            <div>
+                <label for="subject">Subject:</label>
+                <select id="subject" name="subject" required>
+                    <option value="DSA">DSA</option>
+                    <option value="ML">ML</option>
+                    <option value="AI">AI</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="attendance">Attendance Percentage:</label>
+                <input type="number" id="attendance" name="attendance" min="0" max="100" step="1" required>
+            </div>
+
+            <button type="submit">Submit Attendance</button>
+        </form>
+
+        <!-- Back to Dashboard Button -->
+        <a href="/teacher_dashboard" class="btn-back">Back to Dashboard</a>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#fetch-student').click(function() {
+                const username = $('#username').val();
+                if (username) {
+                    // Make an AJAX request to fetch student details
+                    $.ajax({
+                        url: '/get_student',
+                        method: 'GET',
+                        data: { username: username },
+                        success: function(response) {
+                            if (response.error) {
+                                $('#student-details').html('<p>' + response.error + '</p>');
+                            } else {
+                                // Display student details
+                                $('#student-details').html(
+                                    '<p>Name: ' + response.name + '</p>' +
+                                    '<p>Semester: ' + response.sem + '</p>' +
+                                    '<p>Branch: ' + response.branch + '</p>'
+                                );
+
+                                // Check if there's already an attendance percentage for this subject
+                                const subject = $('#subject').val();
+                                $.ajax({
+                                    url: '/get_attendance',
+                                    method: 'GET',
+                                    data: { username: username, subject: subject },
+                                    success: function(attendanceResponse) {
+                                        if (attendanceResponse.attendance) {
+                                            // If attendance exists, pre-fill the attendance field
+                                            $('#attendance').val(attendanceResponse.attendance);
+                                        }
+                                    },
+                                    error: function() {
+                                        console.log('No attendance data found for this subject.');
+                                    }
+                                });
+                            }
+                        },
+                        error: function() {
+                            $('#student-details').html('<p>Failed to fetch student details. Please try again.</p>');
+                        }
+                    });
+                } else {
+                    alert('Please enter a student username.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

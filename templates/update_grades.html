@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Grades</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #f4f7fa;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Container for the form */
+    .container {
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Heading Styles */
+    h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+
+    /* Flash Message Styles */
+    .flash-message {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        font-weight: bold;
+        text-align: center;
+        color: #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .flash-message.success {
+        background-color: #4caf50;
+    }
+
+    .flash-message.error {
+        background-color: #f44336;
+    }
+
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .upload-notes-form label {
+        font-size: 1rem;
+        color: #333;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .upload-notes-form input,
+    .upload-notes-form select {
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background-color: #fafafa;
+        transition: border-color 0.3s ease;
+    }
+
+    .upload-notes-form input:focus,
+    .upload-notes-form select:focus {
+        border-color: #007bff;
+        background-color: #fff;
+    }
+
+    /* Submit Button Styles */
+    .upload-notes-form button {
+        width: 100%;
+        padding: 14px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    /* Hover Effect for Submit Button */
+    .upload-notes-form button:hover {
+        background-color: #0056b3;
+    }
+
+    /* Back Button Styles */
+    .btn {
+        display: block;
+        width: 200px;
+        margin: 20px auto 0;
+        background-color: #28a745;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        text-align: center;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+        background-color: #218838;
+    }
+
+    /* Error Message Style */
+    .error-message {
+        color: #dc3545;
+        font-size: 1rem;
+        text-align: center;
+        margin-top: 20px;
+        display: none;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .container {
+            padding: 20px;
+        }
+
+        .upload-notes-form input,
+        .upload-notes-form select,
+        .upload-notes-form button {
+            font-size: 1rem;
+            padding: 10px;
+        }
+    }
+</style>
+<body>
+    <div class="container">
+        <h1>Update Student Grades</h1>
+
+        <!-- Flash message container -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form id="update-grades-form" method="POST" action="/update_grades">
+            <div class="form-group">
+                <label for="username">Student Username:</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div id="student-details" class="form-group">
+                <!-- Student details will be displayed here after fetching -->
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject:</label>
+                <select id="subject" name="subject" required>
+                    <option value="DSA">DSA</option>
+                    <option value="ML">ML</option>
+                    <option value="AI">AI</option>
+                    <!-- Add more subjects if necessary -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="grade">Grade:</label>
+                <input type="text" id="grade" name="grade" required>
+            </div>
+
+            <button type="submit">Update Grade</button>
+        </form>
+
+        <a href="/teacher_dashboard" class="btn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // AJAX call to fetch student details
+            $('#username').on('blur', function() {
+                const username = $(this).val();
+                if (username) {
+                    $.ajax({
+                        url: '/get_student',
+                        method: 'GET',
+                        data: { username: username },
+                        success: function(response) {
+                            if (response.error) {
+                                $('#student-details').html('<p>' + response.error + '</p>');
+                            } else {
+                                $('#student-details').html(
+                                    '<p><strong>Name:</strong> ' + response.name + '</p>' +
+                                    '<p><strong>Semester:</strong> ' + response.sem + '</p>' +
+                                    '<p><strong>Branch:</strong> ' + response.branch + '</p>'
+                                );
+                            }
+                        },
+                        error: function() {
+                            $('#student-details').html('<p>Failed to fetch student details. Please try again.</p>');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

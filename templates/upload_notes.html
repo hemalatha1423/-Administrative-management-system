@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Notes - AMS</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/scripts.js" defer></script>
+</head>
+<style>
+    /* Upload Notes Page Styles */
+    .container {
+        max-width: 600px;
+        margin: 30px auto;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+        text-align: center;
+        color: #333;
+    }
+
+    .upload-notes-form .form-group {
+        margin-bottom: 20px;
+    }
+
+    .upload-notes-form label {
+        font-size: 1rem;
+        color: #333;
+    }
+
+    .upload-notes-form input,
+    .upload-notes-form select {
+        width: 100%;
+        padding: 10px;
+        font-size: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    .upload-notes-form button {
+        width: 100%;
+        padding: 12px;
+        background-color: #007bff; /* Blue color */
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+
+    .upload-notes-form button:hover {
+        background-color: #0056b3;
+    }
+
+    .error-message {
+        color: #dc3545;
+        font-size: 1rem;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .btn {
+        display: block;
+        width: 200px;
+        margin: 20px auto 0;
+        background-color: #28a745;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        text-align: center;
+        font-size: 1rem;
+        text-decoration: none;
+    }
+
+    .btn:hover {
+        background-color: #218838;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .container {
+            padding: 15px;
+        }
+    }
+</style>
+<body>
+    <div class="container">
+        <h1>Upload Notes</h1>
+        <!-- Flash message container -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form action="/upload_notes" method="POST" enctype="multipart/form-data" class="upload-notes-form">
+            <div class="form-group">
+                <label for="branch">Branch:</label>
+                <select id="branch" name="branch" required>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <!-- Add more branches as needed -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="sem">Semester:</label>
+                <select id="sem" name="sem" required>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="section">Section:</label>
+                <select id="section" name="section" required>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject:</label>
+                <select id="subject" name="subject" required>
+                    <option value="math">DSA</option>
+                    <option value="science">ML</option>
+                    <option value="english">AI</option>
+                    <!-- Add more subjects as needed -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="file">Choose File:</label>
+                <input type="file" id="file" name="file" accept=".pdf,.docx,.pptx" required>
+            </div>
+
+            <button type="submit" class="btn">Upload Notes</button>
+        </form>
+
+        <a href="/teacher_dashboard" class="btn">Back to Dashboard</a>
+    </div>
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.upload-notes-form');
+    const fileInput = document.querySelector('#file');
+    const errorMessage = document.querySelector('#error-message');
+
+    form.addEventListener('submit', function(event) {
+        if (!fileInput.value) {
+            event.preventDefault();  // Prevent form submission
+            errorMessage.style.display = 'block';
+        } else {
+            errorMessage.style.display = 'none';
+        }
+    });
+});
+</script>
+</html>

@@ -1,0 +1,21 @@
+<!-- predict_demand.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Predict Demand</title>
+</head>
+<body>
+    <h1>Predict Resource Demand</h1>
+    <form method="post">
+        Enter Period (YYYY-MM): <input type="text" name="period" required>
+        <input type="submit" value="Predict">
+    </form>
+    <h2>Results</h2>
+    <ul>
+        {% for item in demand_data %}
+        <li>{{ item[0] }} - Usage: {{ item[1] }}</li>
+        {% endfor %}
+    </ul>
+    <a href="/">Back</a>
+</body>
+</html>
